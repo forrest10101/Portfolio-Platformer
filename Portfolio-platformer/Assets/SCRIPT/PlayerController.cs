@@ -3,7 +3,7 @@
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
-public class SideScrollerController : MonoBehaviour
+public class PlayerController : MonoBehaviour
 {
     [Header("MOVEMENT")]
     public float speed = 6f;
@@ -13,18 +13,23 @@ public class SideScrollerController : MonoBehaviour
     [Tooltip("1 if pressing right should move toward +Z, -1 for -Z. Depends on which side your camera is on.")]
     public int rightDirection = -1;
 
+    [Header("MODEL")]
+    [SerializeField] private Transform model;
+    [SerializeField, Min(0f)] private float turnSpeed = 720f;
+    [SerializeField] private float modelYawOffset;
+
     [Header("GROUND CHECK")]
     public LayerMask groundLayer = ~0;
     public float groundCheckDistance = 0.5f;
 
-  
+
 
     private CharacterController _controller;
     private Vector3 _velocity;
     private bool _isGrounded;
     private float _lockedX;
 
-    
+
 
 
 
@@ -38,6 +43,9 @@ public class SideScrollerController : MonoBehaviour
     {
         _controller = GetComponent<CharacterController>();
         _lockedX = transform.position.x;
+
+        if (model == null)
+            model = transform.Find("model");
     }
 
     private void Update()
@@ -45,7 +53,7 @@ public class SideScrollerController : MonoBehaviour
         CheckGround();
         HandleMovement();
         //LockXAxis();
-        
+
 
         if (Input.GetKeyDown(KeyCode.LeftControl))
         {
@@ -59,9 +67,9 @@ public class SideScrollerController : MonoBehaviour
                 {
                     PerspectivePlats.Instance.sideOnly();
                 }
-                
-                
-                
+
+
+
 
             }
 
@@ -75,8 +83,8 @@ public class SideScrollerController : MonoBehaviour
                 {
                     PerspectivePlats.Instance.frontOnly();
                 }
-                
-                
+
+
             }
         }
     }
@@ -98,7 +106,7 @@ public class SideScrollerController : MonoBehaviour
         if (Cam == 2)
         {
             float input = Input.GetAxis("Horizontal");          // A/D or * rightDirection
-            float zMove = input  * speed;
+            float zMove = input * speed;
 
             if (Input.GetButtonDown("Jump") && _isGrounded)
                 _velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
@@ -108,8 +116,9 @@ public class SideScrollerController : MonoBehaviour
             // Only Z (sideways) and Y (jump/fall). X is never touched.
             Vector3 move = new Vector3(0, _velocity.y, zMove);
             _controller.Move(move * Time.deltaTime);
+            FaceMovement(move);
 
-        
+
         }
 
 
@@ -122,14 +131,24 @@ public class SideScrollerController : MonoBehaviour
             if (Input.GetButtonDown("Jump") && _isGrounded)
                 _velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
 
-           
+
 
             _controller.Move(moveInput * speed * Time.deltaTime);
             _velocity.y += gravity * Time.deltaTime;
             _controller.Move(_velocity * Time.deltaTime);
+            FaceMovement(moveInput * speed);
         }
     }
 
-    
-    
+    private void FaceMovement(Vector3 direction)
+    {
+        direction.y = 0f;
+
+        if (model == null || model == transform || direction.sqrMagnitude < 0.0001f)
+            return;
+
+        Quaternion target = Quaternion.LookRotation(direction, Vector3.up)
+                            * Quaternion.Euler(0f, modelYawOffset, 0f);
+        model.rotation = Quaternion.RotateTowards(model.rotation, target, turnSpeed * Time.deltaTime);
+    }
 }
