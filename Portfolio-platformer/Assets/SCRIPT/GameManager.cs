@@ -28,7 +28,7 @@ public class GameManager : MonoBehaviour
 
     public void GameOver()
     {
-        SceneManager.LoadScene("MAIN MENU");
+        SceneManager.LoadScene("GAME OVER");
         Lives = 3;
         LvlUnlocked = new bool[] { true, true, false, false, false, false }; 
     }

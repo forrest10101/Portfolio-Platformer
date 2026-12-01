@@ -6,6 +6,7 @@ public class RamPlatform : MonoBehaviour
 {
     public GameObject Set1;
     public GameObject Set2;
+    public float Timer;
 
     void Start()
     {
@@ -19,12 +20,12 @@ public class RamPlatform : MonoBehaviour
             Set1.SetActive(true);
             Set2.SetActive(false);
 
-            yield return new WaitForSeconds(1);
+            yield return new WaitForSeconds(Timer);
 
             Set1.SetActive(false);
             Set2.SetActive(true);
 
-            yield return new WaitForSeconds(1);
+            yield return new WaitForSeconds(Timer);
         }
     }
 
